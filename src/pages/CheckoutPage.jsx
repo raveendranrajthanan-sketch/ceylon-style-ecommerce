@@ -1,8 +1,7 @@
 
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { validateField } from "../utils/validators";
-
 import FormField from "../components/FormField";
 
 const initialValues = {
@@ -12,16 +11,36 @@ const initialValues = {
   address: "",
   city: "",
   postcode: "",
-  paymentMethod: "Cash on Delivery"
+  paymentMethod: "Cash on Delivery",
 };
 
 function CheckoutPage({ cartItems, clearCart }) {
-  const [values, setValues] = useState(initialValues);
+  const navigate = useNavigate();
+
+  // Logged-in customer
+  const loggedCustomer = (() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem("customerLoggedIn")) || null
+      );
+    } catch {
+      return null;
+    }
+  })();
+
+  // Form values
+  const [values, setValues] = useState(() => ({
+    ...initialValues,
+    fullName: loggedCustomer?.name || "",
+    email: loggedCustomer?.email || "",
+  }));
+
   const [errors, setErrors] = useState({});
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [confirmedTotal, setConfirmedTotal] = useState(0);
   const [confirmedOrderId, setConfirmedOrderId] = useState(null);
 
+  // Price calculations
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
@@ -35,25 +54,50 @@ function CheckoutPage({ cartItems, clearCart }) {
     0
   );
 
+  // Form change handler
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     setValues((previous) => ({
       ...previous,
-      [name]: value
+      [name]: value,
     }));
 
     if (name !== "paymentMethod") {
       setErrors((previous) => ({
         ...previous,
-        [name]: validateField(name, value)
+        [name]: validateField(name, value),
       }));
     }
   };
 
+  // Place order
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    // Customer login validation
+    if (!loggedCustomer?.email) {
+      navigate("/login");
+      return;
+    }
+
+    // Prevent empty cart checkout
+    if (cartItems.length === 0) {
+      return;
+    }
+
+    // Email verification
+    if (
+      values.email.trim().toLowerCase() !==
+      loggedCustomer.email.toLowerCase()
+    ) {
+      setErrors({
+        email: "Please use your registered account email.",
+      });
+      return;
+    }
+
+    // Form validation
     const newErrors = {};
 
     Object.keys(values).forEach((field) => {
@@ -68,8 +112,9 @@ function CheckoutPage({ cartItems, clearCart }) {
       (error) => error !== ""
     );
 
-    if (hasErrors || cartItems.length === 0) return;
+    if (hasErrors) return;
 
+    // Create new order
     const newOrder = {
       id: Date.now(),
       date: new Date().toLocaleString(),
@@ -77,44 +122,57 @@ function CheckoutPage({ cartItems, clearCart }) {
       total: grandTotal,
       paymentMethod: values.paymentMethod,
       status: "Processing",
+
       customer: {
         fullName: values.fullName,
-        email: values.email,
+        email: loggedCustomer.email,
         phone: values.phone,
         address: values.address,
         city: values.city,
-        postcode: values.postcode
-      }
+        postcode: values.postcode,
+      },
     };
 
-    let existingOrders;
+    // Load existing orders
+    let existingOrders = [];
 
     try {
-      existingOrders = JSON.parse(
+      const savedOrders = JSON.parse(
         localStorage.getItem("ceylonOrders") || "[]"
       );
+
+      existingOrders = Array.isArray(savedOrders)
+        ? savedOrders
+        : [];
     } catch {
       existingOrders = [];
     }
 
+    // Save order
     localStorage.setItem(
       "ceylonOrders",
       JSON.stringify([...existingOrders, newOrder])
     );
 
+    // Confirmation details
     setConfirmedTotal(grandTotal);
     setConfirmedOrderId(newOrder.id);
 
+    // Clear cart
     clearCart();
+
     setOrderPlaced(true);
   };
 
-  // Order Confirmation
+  // Order confirmation
   if (orderPlaced) {
     return (
       <div className="premium-checkout-page">
         <div className="checkout-confirmation">
-          <div className="checkout-confirmation-icon">✓</div>
+
+          <div className="checkout-confirmation-icon">
+            ✓
+          </div>
 
           <span className="checkout-eyebrow">
             CEYLON STYLE / ORDER CONFIRMED
@@ -140,6 +198,7 @@ function CheckoutPage({ cartItems, clearCart }) {
           </div>
 
           <div className="confirmation-actions">
+
             <Link to="/orders" className="checkout-primary-button">
               VIEW ORDER HISTORY
             </Link>
@@ -147,100 +206,122 @@ function CheckoutPage({ cartItems, clearCart }) {
             <Link to="/shop" className="checkout-secondary-button">
               CONTINUE SHOPPING
             </Link>
+
           </div>
         </div>
       </div>
     );
   }
 
-  // Empty Cart
+  // Empty cart
   if (cartItems.length === 0) {
     return (
       <div className="premium-checkout-page">
         <div className="checkout-empty-state">
+
           <span>♧</span>
+
           <h2>Your Cart is Empty</h2>
-          <p>Add some products before proceeding to checkout.</p>
+
+          <p>
+            Add some products before proceeding to checkout.
+          </p>
+
           <Link to="/shop" className="checkout-primary-button">
             EXPLORE COLLECTION →
           </Link>
+
         </div>
       </div>
     );
   }
 
+  // Checkout fields
   const fields = [
     {
       name: "fullName",
       label: "Full Name",
       placeholder: "Enter your full name",
       type: "text",
-      autocomplete: "name"
+      autocomplete: "name",
     },
     {
       name: "email",
       label: "Email Address",
       placeholder: "example@gmail.com",
       type: "email",
-      autocomplete: "email"
+      autocomplete: "email",
     },
     {
       name: "phone",
       label: "Phone Number",
       placeholder: "0771234567",
       type: "tel",
-      autocomplete: "tel"
+      autocomplete: "tel",
     },
     {
       name: "address",
       label: "Delivery Address",
       placeholder: "House number, street name",
       type: "text",
-      autocomplete: "street-address"
+      autocomplete: "street-address",
     },
     {
       name: "city",
       label: "City",
       placeholder: "Enter your city",
       type: "text",
-      autocomplete: "address-level2"
+      autocomplete: "address-level2",
     },
     {
       name: "postcode",
       label: "Postcode",
       placeholder: "Enter 5-digit postcode",
       type: "text",
-      autocomplete: "postal-code"
-    }
+      autocomplete: "postal-code",
+    },
   ];
 
   return (
     <div className="premium-checkout-page">
 
-      {/* Checkout Hero */}
+      {/* CHECKOUT HERO */}
       <section className="checkout-hero">
+
         <span className="checkout-eyebrow">
           CEYLON STYLE / SECURE CHECKOUT
         </span>
 
-        <h1>Complete Your <span>Purchase.</span></h1>
+        <h1>
+          Complete Your <span>Purchase.</span>
+        </h1>
 
         <p>One final step towards your perfect style.</p>
 
         <div className="checkout-progress">
-          <span className="checkout-progress-active">01 CART</span>
+          <span className="checkout-progress-active">
+            01 CART
+          </span>
+
           <span className="checkout-progress-line" />
-          <span className="checkout-progress-current">02 CHECKOUT</span>
+
+          <span className="checkout-progress-current">
+            02 CHECKOUT
+          </span>
+
           <span className="checkout-progress-line" />
+
           <span>03 CONFIRMATION</span>
         </div>
+
       </section>
 
       <div className="premium-checkout-container">
         <div className="row g-4">
 
-          {/* Customer Form */}
+          {/* CUSTOMER FORM */}
           <div className="col-lg-7">
+
             <div className="checkout-form-card">
 
               <div className="checkout-card-heading">
@@ -248,16 +329,23 @@ function CheckoutPage({ cartItems, clearCart }) {
                   <span className="checkout-eyebrow">
                     DELIVERY INFORMATION
                   </span>
+
                   <h2>Customer Details</h2>
-                  <p>Enter your details to complete your order.</p>
+
+                  <p>
+                    Enter your details to complete your order.
+                  </p>
                 </div>
 
-                <span className="checkout-heading-icon">01</span>
+                <span className="checkout-heading-icon">
+                  01
+                </span>
               </div>
 
               <form onSubmit={handleSubmit} noValidate>
 
                 <div className="checkout-fields-grid">
+
                   {fields.map((field) => (
                     <FormField
                       key={field.name}
@@ -272,41 +360,57 @@ function CheckoutPage({ cartItems, clearCart }) {
                       fullWidth={field.name === "address"}
                     />
                   ))}
+
                 </div>
 
-                {/* Payment */}
+                {/* PAYMENT SECTION */}
                 <div className="checkout-payment-section">
+
                   <div className="checkout-card-heading">
                     <div>
                       <span className="checkout-eyebrow">
                         PAYMENT INFORMATION
                       </span>
+
                       <h2>Payment Method</h2>
                     </div>
 
-                    <span className="checkout-heading-icon">02</span>
+                    <span className="checkout-heading-icon">
+                      02
+                    </span>
                   </div>
 
                   <label className="checkout-payment-option">
+
                     <input
                       type="radio"
                       name="paymentMethod"
                       value="Cash on Delivery"
-                      checked={values.paymentMethod === "Cash on Delivery"}
+                      checked={
+                        values.paymentMethod === "Cash on Delivery"
+                      }
                       onChange={handleChange}
                     />
 
-                    <span className="checkout-payment-symbol">₹</span>
+                    <span className="checkout-payment-symbol">
+                      ₹
+                    </span>
 
                     <span className="checkout-payment-text">
                       <strong>Cash on Delivery</strong>
-                      <small>Pay when your order arrives.</small>
+                      <small>
+                        Pay when your order arrives.
+                      </small>
                     </span>
 
-                    <span className="checkout-payment-check">✓</span>
+                    <span className="checkout-payment-check">
+                      ✓
+                    </span>
+
                   </label>
 
                   <label className="checkout-payment-option">
+
                     <input
                       type="radio"
                       name="paymentMethod"
@@ -315,17 +419,26 @@ function CheckoutPage({ cartItems, clearCart }) {
                       onChange={handleChange}
                     />
 
-                    <span className="checkout-payment-symbol">▤</span>
+                    <span className="checkout-payment-symbol">
+                      ▤
+                    </span>
 
                     <span className="checkout-payment-text">
                       <strong>Card Payment</strong>
-                      <small>Demo only – no real payment processed.</small>
+                      <small>
+                        Demo only – no real payment processed.
+                      </small>
                     </span>
 
-                    <span className="checkout-payment-check">✓</span>
+                    <span className="checkout-payment-check">
+                      ✓
+                    </span>
+
                   </label>
+
                 </div>
 
+                {/* PLACE ORDER */}
                 <button
                   type="submit"
                   className="checkout-place-order-button"
@@ -341,8 +454,9 @@ function CheckoutPage({ cartItems, clearCart }) {
             </div>
           </div>
 
-          {/* Order Summary */}
+          {/* ORDER SUMMARY */}
           <div className="col-lg-5">
+
             <div className="checkout-summary-card">
 
               <span className="checkout-eyebrow">
@@ -352,26 +466,38 @@ function CheckoutPage({ cartItems, clearCart }) {
               <h2>Order Summary</h2>
 
               <div className="checkout-summary-items">
+
                 {cartItems.map((item) => (
-                  <div className="checkout-summary-product" key={item.id}>
+                  <div
+                    className="checkout-summary-product"
+                    key={item.id}
+                  >
+
                     <div className="checkout-summary-image">
-                      <img src={item.image} alt={item.title} />
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                      />
+
                       <span>{item.quantity}</span>
                     </div>
 
                     <div className="checkout-summary-product-info">
                       <strong>{item.title}</strong>
+
                       <small>
                         Qty: {item.quantity}
                       </small>
                     </div>
 
                     <strong className="checkout-summary-product-price">
-                      Rs. {(item.price * item.quantity)
-                        .toLocaleString("en-LK")}
+                      Rs.{" "}
+                      {(item.price * item.quantity).toLocaleString("en-LK")}
                     </strong>
+
                   </div>
                 ))}
+
               </div>
 
               <div className="checkout-summary-divider" />
@@ -383,6 +509,7 @@ function CheckoutPage({ cartItems, clearCart }) {
 
               <div className="checkout-summary-row">
                 <span>Subtotal</span>
+
                 <strong>
                   Rs. {subtotal.toLocaleString("en-LK")}
                 </strong>
@@ -390,6 +517,7 @@ function CheckoutPage({ cartItems, clearCart }) {
 
               <div className="checkout-summary-row">
                 <span>Delivery Fee</span>
+
                 <strong>
                   Rs. {deliveryFee.toLocaleString("en-LK")}
                 </strong>
@@ -399,6 +527,7 @@ function CheckoutPage({ cartItems, clearCart }) {
 
               <div className="checkout-grand-total">
                 <span>Grand Total</span>
+
                 <strong>
                   Rs. {grandTotal.toLocaleString("en-LK")}
                 </strong>
