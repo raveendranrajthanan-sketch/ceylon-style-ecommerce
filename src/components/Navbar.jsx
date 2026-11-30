@@ -113,133 +113,121 @@ useEffect(() => {
 
           </ul>
 
-          {/* NAVIGATION ACTIONS */}
-          <div className="premium-nav-actions">
+          
+              {/* NAVIGATION ACTIONS */}
+              <div className="premium-nav-actions">
 
-            {/* PROFILE */}
-            <div className="premium-profile-wrapper">
+                {/* SHOPPING CART */}
+                <div className="luxury-cart-btn">
+                  <Link
+                    to="/cart"
+                    className="luxury-cart-icon"
+                    aria-label={`Open shopping cart, ${cartCount} items`}
+                    onClick={closeMenus}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="25"
+                      height="25"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 8h14l-1 13H6L5 8Z" />
+                      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                    </svg>
 
-              <button
-                type="button"
-                className={`premium-profile-link ${profileOpen ? "active" : ""}`}
-                onClick={() => setProfileOpen((prev) => !prev)}
-                aria-label="Open profile menu"
-                aria-expanded={profileOpen}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="23"
-                  height="23"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                </svg>
-              </button>
+                    <span className="luxury-cart-count">{cartCount}</span>
+                  </Link>
 
-              {profileOpen && (
-                
-                <div className="premium-profile-dropdown">
-
-                  <div className="profile-dropdown-header">
-                    <div className="profile-avatar">
-                      <svg viewBox="0 0 24 24" width="23" height="23"
-                        fill="none" stroke="currentColor" strokeWidth="1.8">
-                        <circle cx="12" cy="8" r="4" />
-                        <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                      </svg>
-                    </div>
-
-                    <div>
-                      <strong>{customer ? customer.name : "My Account"}</strong>
-                      <small>
-                        {customer ? customer.email : "Welcome to Ceylon Style"}
-                      </small>
-                    </div>
-                  </div>
-
-                  <div className="profile-dropdown-links">
-
-                    {customer ? (
-                      <>
-                        <Link to="/orders" onClick={closeMenus}>
-                          <span>♙</span>
-                          My Orders
-                        </Link>
-
-                        <button
-                          type="button"
-                          className="profile-logout-btn"
-                          onClick={handleCustomerLogout}
-                        >
-                          <span>↪</span>
-                          Logout
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <Link to="/login" onClick={closeMenus}>
-                          <span>♙</span>
-                          Customer Login
-                        </Link>
-
-                        <Link to="/signup" onClick={closeMenus}>
-                          <span>✦</span>
-                          Create Account
-                        </Link>
-                      </>
-                    )}
-
-                    <Link to="/admin/login" onClick={closeMenus}>
-                      <span>♛</span>
-                      Admin Login
-                    </Link>
-
-                  </div>
+                  <span className="luxury-cart-text">
+                    <strong>SHOPPING BAG</strong>
+                    <small>View your cart</small>
+                  </span>
                 </div>
 
-              )}
+                {/* PROFILE - RIGHT EDGE */}
+                <div className="premium-profile-wrapper">
+                  <button
+                    type="button"
+                    className={`premium-profile-link ${profileOpen ? "active" : ""}`}
+                    onClick={() => setProfileOpen((prev) => !prev)}
+                    aria-label="Open profile menu"
+                    aria-expanded={profileOpen}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="23"
+                      height="23"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+                    </svg>
+                  </button>
 
-            </div>
+                  {profileOpen && (
+                    <div className="premium-profile-dropdown">
+                      <div className="profile-dropdown-header">
+                        <div className="profile-avatar">
+                          <svg viewBox="0 0 24 24" width="23" height="23"
+                            fill="none" stroke="currentColor" strokeWidth="1.8">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+                          </svg>
+                        </div>
 
-            {/* SHOPPING CART */}
-            <div className="luxury-cart-btn">
+                        <div>
+                          <strong>{customer ? customer.name : "My Account"}</strong>
+                          <small>
+                            {customer ? customer.email : "Welcome to Ceylon Style"}
+                          </small>
+                        </div>
+                      </div>
 
-              <Link
-                to="/cart"
-                className="luxury-cart-icon"
-                aria-label={`Open shopping cart, ${cartCount} items`}
-                onClick={closeMenus}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="25"
-                  height="25"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 8h14l-1 13H6L5 8Z" />
-                  <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-                </svg>
+                      <div className="profile-dropdown-links">
+                        {customer ? (
+                          <>
+                            <Link to="/orders" onClick={closeMenus}>
+                              <span>♙</span> My Orders
+                            </Link>
 
-                <span className="luxury-cart-count">{cartCount}</span>
-              </Link>
+                            <button
+                              type="button"
+                              className="profile-logout-btn"
+                              onClick={handleCustomerLogout}
+                            >
+                              <span>↪</span> Logout
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <Link to="/login" onClick={closeMenus}>
+                              <span>♙</span> Customer Login
+                            </Link>
 
-              <span className="luxury-cart-text">
-                <strong>SHOPPING BAG</strong>
-                <small>View your cart</small>
-              </span>
+                            <Link to="/signup" onClick={closeMenus}>
+                              <span>✦</span> Create Account
+                            </Link>
+                          </>
+                        )}
 
-            </div>
+                        <Link to="/admin/login" onClick={closeMenus}>
+                          <span>♛</span> Admin Login
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
-          </div>
+              </div>
+
         </div>
       </div>
     </nav>
