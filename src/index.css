@@ -12743,3 +12743,119 @@ body,
     padding-top: 3px;
   }
 }
+
+
+
+/* =========================================================
+   CEYLON STYLE — FINAL AUTH PAGE LAYOUT FIX
+   Consolidated overrides for customer and admin login cards
+========================================================= */
+
+main {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.premium-login-page {
+  box-sizing: border-box;
+  display: flex !important;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: clamp(620px, 78vh, 900px);
+  align-items: center;
+  justify-content: center;
+  padding: clamp(32px, 5vw, 64px) 18px;
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(185, 154, 107, 0.13), transparent 28%),
+    radial-gradient(circle at 88% 85%, rgba(185, 154, 107, 0.10), transparent 30%),
+    #121212;
+}
+
+.premium-login-page *,
+.premium-login-page *::before,
+.premium-login-page *::after {
+  box-sizing: border-box;
+}
+
+.premium-login-card {
+  display: block !important;
+  position: relative;
+  z-index: 2;
+  flex: 0 1 460px;
+  width: min(100%, 460px);
+  max-width: 460px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(26px, 4vw, 42px);
+  color: #252525;
+  background: #ffffff;
+  border: 1px solid #d6c09c;
+  border-radius: 14px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+  opacity: 1;
+  visibility: visible;
+  animation: loginAppear 0.6s ease both;
+}
+
+.premium-login-card form {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.premium-login-card input {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+}
+
+.premium-login-card button[type="submit"] {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+}
+
+.premium-login-card .auth-switch-text,
+.premium-login-card .login-back-link,
+.premium-login-card .login-security-note {
+  display: block;
+  visibility: visible;
+}
+
+.premium-login-page .login-decoration {
+  z-index: 0;
+}
+
+@media (max-width: 575px) {
+  .premium-login-page {
+    min-height: 0;
+    padding: 36px 14px;
+  }
+
+  .premium-login-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 28px 21px;
+    border-radius: 11px;
+  }
+
+  .login-brand h1 {
+    font-size: clamp(19px, 6vw, 24px);
+    letter-spacing: 2.5px;
+  }
+
+  .login-divider {
+    gap: 9px;
+    margin: 25px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-login-card {
+    animation: none !important;
+  }
+}

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { validateField } from "../utils/validators";
 import FormField from "../components/FormField";
+import { products } from "../constants/data";
 
 const initialValues = {
   fullName: "",
@@ -72,97 +73,160 @@ function CheckoutPage({ cartItems, clearCart }) {
   };
 
   // Place order
-  const handleSubmit = (e) => {
-    e.preventDefault();
 
-    // Customer login validation
-    if (!loggedCustomer?.email) {
-      navigate("/login");
-      return;
-    }
+// Place order
+const handleSubmit = (e) => {
+  e.preventDefault();
 
-    // Prevent empty cart checkout
-    if (cartItems.length === 0) {
-      return;
-    }
+  // Customer login validation
+  if (!loggedCustomer?.email) {
+    navigate("/login");
+    return;
+  }
 
-    // Email verification
-    if (
-      values.email.trim().toLowerCase() !==
-      loggedCustomer.email.toLowerCase()
-    ) {
-      setErrors({
-        email: "Please use your registered account email.",
-      });
-      return;
-    }
+  // Prevent empty cart checkout
+  if (cartItems.length === 0) {
+    return;
+  }
 
-    // Form validation
-    const newErrors = {};
-
-    Object.keys(values).forEach((field) => {
-      if (field === "paymentMethod") return;
-
-      newErrors[field] = validateField(field, values[field]);
+  // Email verification
+  if (
+    values.email.trim().toLowerCase() !==
+    loggedCustomer.email.toLowerCase()
+  ) {
+    setErrors({
+      email: "Please use your registered account email.",
     });
+    return;
+  }
 
-    setErrors(newErrors);
+  // Form validation
+  const newErrors = {};
 
-    const hasErrors = Object.values(newErrors).some(
-      (error) => error !== ""
+  Object.keys(values).forEach((field) => {
+    if (field === "paymentMethod") return;
+    newErrors[field] = validateField(field, values[field]);
+  });
+
+  setErrors(newErrors);
+
+  const hasErrors = Object.values(newErrors).some(
+    (error) => error !== ""
+  );
+
+  if (hasErrors) return;
+
+  // Load latest products
+  let latestProducts = [];
+
+  try {
+    const savedProducts = JSON.parse(
+      localStorage.getItem("ceylonProducts") || "null"
     );
 
-    if (hasErrors) return;
+    latestProducts = Array.isArray(savedProducts)
+      ? savedProducts
+      : products;
+  } catch {
+    latestProducts = products;
+  }
 
-    // Create new order
-    const newOrder = {
-      id: Date.now(),
-      date: new Date().toLocaleString(),
-      items: cartItems,
-      total: grandTotal,
-      paymentMethod: values.paymentMethod,
-      status: "Processing",
+  // Check product availability
+  for (const item of cartItems) {
+    const product = latestProducts.find(
+      (product) => product.id === item.id
+    );
 
-      customer: {
-        fullName: values.fullName,
-        email: loggedCustomer.email,
-        phone: values.phone,
-        address: values.address,
-        city: values.city,
-        postcode: values.postcode,
-      },
-    };
-
-    // Load existing orders
-    let existingOrders = [];
-
-    try {
-      const savedOrders = JSON.parse(
-        localStorage.getItem("ceylonOrders") || "[]"
-      );
-
-      existingOrders = Array.isArray(savedOrders)
-        ? savedOrders
-        : [];
-    } catch {
-      existingOrders = [];
+    if (!product) {
+      alert(`${item.title} is no longer available.`);
+      return;
     }
 
-    // Save order
-    localStorage.setItem(
-      "ceylonOrders",
-      JSON.stringify([...existingOrders, newOrder])
+    if (Number(product.stock) < Number(item.quantity)) {
+      alert(
+        `Insufficient stock for ${item.title}. Available stock: ${product.stock}`
+      );
+      return;
+    }
+  }
+
+  // Reduce product stock
+  const updatedProducts = latestProducts.map((product) => {
+    const cartItem = cartItems.find(
+      (item) => item.id === product.id
     );
 
-    // Confirmation details
-    setConfirmedTotal(grandTotal);
-    setConfirmedOrderId(newOrder.id);
+    if (!cartItem) return product;
 
-    // Clear cart
-    clearCart();
+    return {
+      ...product,
+      stock: Number(product.stock) - Number(cartItem.quantity),
+    };
+  });
 
-    setOrderPlaced(true);
+  // Save updated stock
+  localStorage.setItem(
+    "ceylonProducts",
+    JSON.stringify(updatedProducts)
+  );
+
+  // Notify other pages
+  window.dispatchEvent(
+    new CustomEvent("ceylonProductsUpdated", {
+      detail: updatedProducts,
+    })
+  );
+
+  // Create new order
+  const newOrder = {
+    id: Date.now(),
+    date: new Date().toLocaleString(),
+    items: cartItems,
+    total: grandTotal,
+    paymentMethod: values.paymentMethod,
+    status: "Processing",
+
+    customer: {
+      fullName: values.fullName,
+      email: loggedCustomer.email,
+      phone: values.phone,
+      address: values.address,
+      city: values.city,
+      postcode: values.postcode,
+    },
   };
+
+  // Load existing orders
+  let existingOrders = [];
+
+  try {
+    const savedOrders = JSON.parse(
+      localStorage.getItem("ceylonOrders") || "[]"
+    );
+
+    existingOrders = Array.isArray(savedOrders)
+      ? savedOrders
+      : [];
+  } catch {
+    existingOrders = [];
+  }
+
+  // Save order
+  localStorage.setItem(
+    "ceylonOrders",
+    JSON.stringify([...existingOrders, newOrder])
+  );
+
+  // Confirmation details
+  setConfirmedTotal(grandTotal);
+  setConfirmedOrderId(newOrder.id);
+
+  // Clear cart
+  clearCart();
+
+  setOrderPlaced(true);
+};
+
 
   // Order confirmation
   if (orderPlaced) {

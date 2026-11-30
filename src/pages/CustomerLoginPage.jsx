@@ -36,7 +36,7 @@ function CustomerLoginPage() {
         email: customer.email,
       })
     );
-
+    window.dispatchEvent(new Event("customerAuthChanged"));
     navigate("/home");
   };
 

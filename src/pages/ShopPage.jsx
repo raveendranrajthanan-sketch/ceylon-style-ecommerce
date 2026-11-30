@@ -50,14 +50,14 @@ function ShopPage({ onAdd }) {
   const [minRating, setMinRating] = useState("0");
 
   // Listen for product changes from other browser tabs
+  
+  // Listen for product changes
   useEffect(() => {
-    const handleStorageChange = (event) => {
-      if (event.key !== "ceylonProducts") return;
-
+    const updateProducts = (newProducts) => {
       try {
         setProducts(
-          event.newValue
-            ? JSON.parse(event.newValue)
+          Array.isArray(newProducts)
+            ? newProducts
             : initialProducts
         );
       } catch {
@@ -65,12 +65,49 @@ function ShopPage({ onAdd }) {
       }
     };
 
-    window.addEventListener("storage", handleStorageChange);
+    // Same-tab updates
+    const handleProductUpdate = (event) => {
+      updateProducts(event.detail);
+    };
+
+    // Other-tab updates
+    const handleStorageChange = (event) => {
+      if (event.key !== "ceylonProducts") return;
+
+      try {
+        updateProducts(
+          event.newValue
+            ? JSON.parse(event.newValue)
+            : initialProducts
+        );
+      } catch {
+        updateProducts(initialProducts);
+      }
+    };
+
+    window.addEventListener(
+      "ceylonProductsUpdated",
+      handleProductUpdate
+    );
+
+    window.addEventListener(
+      "storage",
+      handleStorageChange
+    );
 
     return () => {
-      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener(
+        "ceylonProductsUpdated",
+        handleProductUpdate
+      );
+
+      window.removeEventListener(
+        "storage",
+        handleStorageChange
+      );
     };
   }, []);
+
 
   // Apply all filters and sorting
   const filteredProducts = products

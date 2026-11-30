@@ -17,7 +17,7 @@ import CategoriesPage from "./pages/CategoriesPage";
 import ContactPage from "./pages/ContactPage";
 import CustomerLoginPage from "./pages/CustomerLoginPage";
 import CustomerSignupPage from "./pages/CustomerSignupPage";
-import MyAccountPage from "./pages/MyAccountPage";
+import MyAccountPage from "./pages/MyAccountpage";
 
 import useCart from "./hooks/useCart";
 
@@ -117,13 +117,9 @@ function App() {
           {/* CUSTOMER AUTHENTICATION */}
           <Route
             path="/login"
-            element={
-              customerLoggedIn
-                ? <Navigate to="/home" replace />
-                : <CustomerLoginPage />
-            }
+            element={<CustomerLoginPage />}
           />
-
+          
           <Route
             path="/signup"
             element={

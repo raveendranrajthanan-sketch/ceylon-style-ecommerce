@@ -8,24 +8,33 @@ function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState("All");
 
   useEffect(() => {
-    const loadOrders = () => {
-      try {
-        const savedOrders = JSON.parse(
-          localStorage.getItem("ceylonOrders") || "[]"
-        );
-        setOrders(Array.isArray(savedOrders) ? savedOrders : []);
-      } catch {
-        setOrders([]);
-      }
-    };
+  const loadOrders = () => {
+    try {
+      const savedOrders = JSON.parse(
+        localStorage.getItem("ceylonOrders") || "[]"
+      );
 
-    loadOrders();
-    window.addEventListener("storage", loadOrders);
+      setOrders(Array.isArray(savedOrders) ? savedOrders : []);
+    } catch {
+      setOrders([]);
+    }
+  };
 
-    return () => window.removeEventListener("storage", loadOrders);
-  }, []);
+  loadOrders();
 
-  const updateOrderStatus = (orderId, newStatus) => {
+  // Same-tab updates
+  window.addEventListener("ceylonOrdersUpdated", loadOrders);
+
+  // Other-tab updates
+  window.addEventListener("storage", loadOrders);
+
+  return () => {
+    window.removeEventListener("ceylonOrdersUpdated", loadOrders);
+    window.removeEventListener("storage", loadOrders);
+  };
+}, []);
+
+    const updateOrderStatus = (orderId, newStatus) => {
     const updatedOrders = orders.map((order) =>
       order.id === orderId
         ? { ...order, status: newStatus }
@@ -33,9 +42,17 @@ function AdminOrdersPage() {
     );
 
     setOrders(updatedOrders);
-    localStorage.setItem("ceylonOrders", JSON.stringify(updatedOrders));
-  };
 
+    localStorage.setItem(
+      "ceylonOrders",
+      JSON.stringify(updatedOrders)
+    );
+
+    // Notify other pages
+    window.dispatchEvent(
+      new CustomEvent("ceylonOrdersUpdated")
+    );
+  };
   const processingCount = orders.filter(
     (order) => (order.status || "Processing") === "Processing"
   ).length;

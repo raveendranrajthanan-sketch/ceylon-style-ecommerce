@@ -1,12 +1,40 @@
 
-import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { useState, useEffect } from "react";
+import { Link, NavLink, useNavigate } from "react-router";
 
 function Navbar({ cartCount = 0 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  
-  const [customer, setCustomer] = useState(() => {
+const navigate = useNavigate();
+const [isOpen, setIsOpen] = useState(false);
+const [profileOpen, setProfileOpen] = useState(false);
+const [customer, setCustomer] = useState(() => {
+  try {
+    return JSON.parse(localStorage.getItem("customerLoggedIn")) || null;
+  } catch {
+    return null;
+  }
+});
+
+useEffect(() => {
+  const updateCustomer = () => {
+    try {
+      const loggedCustomer = JSON.parse(
+        localStorage.getItem("customerLoggedIn")
+      );
+
+      setCustomer(loggedCustomer);
+    } catch {
+      setCustomer(null);
+    }
+  };
+
+  window.addEventListener("customerAuthChanged", updateCustomer);
+
+  return () => {
+    window.removeEventListener("customerAuthChanged", updateCustomer);
+  };
+}, []);
+ 
+  useState(() => {
   try {
     return JSON.parse(localStorage.getItem("customerLoggedIn")) || null;
   } catch {
@@ -17,10 +45,13 @@ function Navbar({ cartCount = 0 }) {
     setIsOpen(false);
     setProfileOpen(false);
   };
-const handleCustomerLogout = () => {
+  const handleCustomerLogout = () => {
   localStorage.removeItem("customerLoggedIn");
+
   setCustomer(null);
   closeMenus();
+
+  navigate("/login");
 };
   return (
     <nav className="navbar navbar-expand-lg navbar-dark premium-navbar sticky-top">

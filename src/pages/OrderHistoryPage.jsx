@@ -8,44 +8,65 @@ function OrderHistoryPage() {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  useEffect(() => {
-    const loadOrders = () => {
-      try {
-        const loggedCustomer = JSON.parse(
-          localStorage.getItem("customerLoggedIn")
-        );
+  
+useEffect(() => {
+  const loadOrders = () => {
+    try {
+      const loggedCustomer = JSON.parse(
+        localStorage.getItem("customerLoggedIn")
+      );
 
-        if (!loggedCustomer?.email) {
-          navigate("/login");
-          return;
-        }
-
-        const savedOrders = JSON.parse(
-          localStorage.getItem("ceylonOrders") || "[]"
-        );
-
-        const customerOrders = Array.isArray(savedOrders)
-          ? savedOrders.filter(
-              (order) =>
-                order.customer?.email?.toLowerCase() ===
-                loggedCustomer.email.toLowerCase()
-            )
-          : [];
-
-        setOrders([...customerOrders].reverse());
-      } catch {
-        setOrders([]);
+      if (!loggedCustomer?.email) {
+        navigate("/login");
+        return;
       }
-    };
 
-    loadOrders();
+      const savedOrders = JSON.parse(
+        localStorage.getItem("ceylonOrders") || "[]"
+      );
 
-    window.addEventListener("storage", loadOrders);
+      const customerOrders = Array.isArray(savedOrders)
+        ? savedOrders.filter(
+            (order) =>
+              order.customer?.email?.toLowerCase() ===
+              loggedCustomer.email.toLowerCase()
+          )
+        : [];
 
-    return () => {
-      window.removeEventListener("storage", loadOrders);
-    };
-  }, [navigate]);
+      const latestOrders = [...customerOrders].reverse();
+
+      setOrders(latestOrders);
+
+      // Keep selected order details synchronized too
+      setSelectedOrder((previous) => {
+        if (!previous) return null;
+
+        return (
+          latestOrders.find(
+            (order) => order.id === previous.id
+          ) || null
+        );
+      });
+    } catch {
+      setOrders([]);
+      setSelectedOrder(null);
+    }
+  };
+
+  loadOrders();
+
+  // Same-tab order updates
+  window.addEventListener("ceylonOrdersUpdated", loadOrders);
+
+  // Other-tab order updates
+  window.addEventListener("storage", loadOrders);
+
+  return () => {
+    window.removeEventListener("ceylonOrdersUpdated", loadOrders);
+    window.removeEventListener("storage", loadOrders);
+  };
+}, [navigate]);
+
 
   const formatPrice = (price) =>
     Number(price || 0).toLocaleString("en-LK");

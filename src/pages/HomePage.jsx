@@ -1,9 +1,64 @@
 
+import { useState, useEffect } from "react";
 import { Link } from "react-router";
-import { categories, products } from "../constants/data";
+import {categories,products as initialProducts
+} from "../constants/data";
 import ProductCard from "../components/ProductCard";
 
 function HomePage({ onAdd }) {
+  const [products, setProducts] = useState(() => {
+  try {
+    const savedProducts = localStorage.getItem("ceylonProducts");
+
+    return savedProducts
+      ? JSON.parse(savedProducts)
+      : initialProducts;
+  } catch {
+    return initialProducts;
+  }
+});
+
+// Listen for product updates
+useEffect(() => {
+  const handleProductUpdate = (event) => {
+    setProducts(
+      Array.isArray(event.detail)
+        ? event.detail
+        : initialProducts
+    );
+  };
+
+  const handleStorageChange = (event) => {
+    if (event.key !== "ceylonProducts") return;
+
+    try {
+      setProducts(
+        event.newValue
+          ? JSON.parse(event.newValue)
+          : initialProducts
+      );
+    } catch {
+      setProducts(initialProducts);
+    }
+  };
+
+  window.addEventListener(
+    "ceylonProductsUpdated",
+    handleProductUpdate
+  );
+
+  window.addEventListener("storage", handleStorageChange);
+
+  return () => {
+    window.removeEventListener(
+      "ceylonProductsUpdated",
+      handleProductUpdate
+    );
+
+    window.removeEventListener("storage", handleStorageChange);
+  };
+}, []);
+
   const featuredProducts = categories
     .map((category) =>
       products.find((product) => product.category === category.id)

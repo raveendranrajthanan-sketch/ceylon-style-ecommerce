@@ -2,9 +2,47 @@
 import { Link } from "react-router";
 import { categories, products } from "../constants/data";
 import CategoryCard from "../components/CategoryCard";
+import { useState, useEffect } from "react";
 
 function CategoriesPage() {
   const totalProducts = products.length;
+
+  const [allProducts, setAllProducts] = useState(() => {
+  try {
+    const savedProducts = localStorage.getItem("ceylonProducts");
+    return savedProducts ? JSON.parse(savedProducts) : products;
+  } catch {
+    return products;
+  }
+});
+
+useEffect(() => {
+  const handleProductUpdate = (event) => {
+    setAllProducts(
+      Array.isArray(event.detail) ? event.detail : products
+    );
+  };
+
+  const handleStorageChange = (event) => {
+    if (event.key !== "ceylonProducts") return;
+
+    try {
+      setAllProducts(
+        event.newValue ? JSON.parse(event.newValue) : products
+      );
+    } catch {
+      setAllProducts(products);
+    }
+  };
+
+  window.addEventListener("ceylonProductsUpdated", handleProductUpdate);
+  window.addEventListener("storage", handleStorageChange);
+
+  return () => {
+    window.removeEventListener("ceylonProductsUpdated", handleProductUpdate);
+    window.removeEventListener("storage", handleStorageChange);
+  };
+}, []);
 
   return (
     <main className="premium-categories-page">
@@ -86,7 +124,7 @@ function CategoriesPage() {
 
           {categories.map((category, index) => {
 
-            const categoryProducts = products.filter(
+           const categoryProducts = allProducts.filter(
               (product) => product.category === category.id
             );
 

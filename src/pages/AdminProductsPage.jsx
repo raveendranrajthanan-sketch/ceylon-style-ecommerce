@@ -23,9 +23,22 @@ function AdminProductsPage() {
   });
 
   const saveProducts = (updatedProducts) => {
-    setProducts(updatedProducts);
-    localStorage.setItem("ceylonProducts", JSON.stringify(updatedProducts));
-  };
+  // Update Admin Products state
+  setProducts(updatedProducts);
+
+  // Save products to LocalStorage
+  localStorage.setItem(
+    "ceylonProducts",
+    JSON.stringify(updatedProducts)
+  );
+
+  // Notify other pages in the same tab
+  window.dispatchEvent(
+    new CustomEvent("ceylonProductsUpdated", {
+      detail: updatedProducts,
+    })
+  );
+};
 
   const handleChange = (e) => {
     setForm({
