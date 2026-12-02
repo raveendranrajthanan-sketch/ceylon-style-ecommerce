@@ -103,50 +103,72 @@ useEffect(() => {
       </div>
       </section>
 
-      {/* CATEGORY COLLECTIONS */}
-      <section className="categories-container">
+      
+    {/* CATEGORY COLLECTIONS */}
+    <section className="categories-container">
 
-        <div className="categories-heading">
-          <div>
-            <span>THE COLLECTION / 01</span>
-            <h2>Shop By Category</h2>
-            <p>
-              Find the perfect style for every occasion.
-            </p>
-          </div>
-
-          <div className="categories-heading-note">
-            CURATED FOR YOU
-          </div>
+      <div className="categories-heading">
+        <div>
+          <span>THE COLLECTION / 01</span>
+          <h2>Shop By Category</h2>
+          <p>
+            Find the perfect style for every occasion.
+          </p>
         </div>
 
-        <div className="premium-category-grid">
-
-          {categories.map((category, index) => {
-
-           const categoryProducts = allProducts.filter(
-              (product) => product.category === category.id
-            );
-
-            return (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                image={categoryProducts[0]?.image}
-                productCount={categoryProducts.length}
-                index={index}
-              />
-            );
-          })}
-
+        <div className="categories-heading-note">
+          CURATED FOR YOU
         </div>
+      </div>
 
-        <div className="categories-bottom-note">
-          <span>CEYLON STYLE</span>
-          <span>DEFINE YOUR OWN STYLE.</span>
-        </div>
+      {/* CATEGORY CARDS */}
+      <div className="premium-category-grid">
 
-      </section>
+        {categories.map((category, index) => {
+
+          const categoryProducts = allProducts.filter(
+            (product) => product.category === category.id
+          );
+
+          return (
+            <CategoryCard
+              key={category.id}
+              category={category}
+              image={categoryProducts[0]?.image}
+              productCount={categoryProducts.length}
+              index={index}
+            />
+          );
+        })}
+
+      </div>
+
+          {/* CATEGORY QUICK LINKS */}
+      <div className="categories-quick-links">
+
+        <span className="categories-quick-label">
+          EXPLORE COLLECTIONS
+        </span>
+
+        {categories.map((category) => (
+          <Link
+            key={category.id}
+            to={`/shop?category=${encodeURIComponent(category.id)}`}
+            className="categories-quick-chip"
+          >
+            {category.name}
+            <span>↗</span>
+          </Link>
+        ))}
+
+      </div>
+      <div className="categories-bottom-note">
+        <span>CEYLON STYLE</span>
+        <span>DEFINE YOUR OWN STYLE.</span>
+      </div>
+
+    </section>
+
 
     </main>
   );

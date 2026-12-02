@@ -25,7 +25,11 @@ function MyAccountPage() {
 
   const handleLogout = () => {
     localStorage.removeItem("customerLoggedIn");
-    navigate("/login");
+
+    window.dispatchEvent(new Event("customerAuthChanged"));
+
+    setCustomer(null);
+    navigate("/login", { replace: true });
   };
 
   if (!customer) {

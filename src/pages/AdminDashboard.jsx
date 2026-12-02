@@ -37,9 +37,9 @@ function AdminDashboard() {
   const recentOrders = [...orders].reverse().slice(0, 5);
   
   const revenueOrders = [...orders]
-    .filter((order) => order.status !== "Cancelled")
-    .reverse()
-    .slice(-7);
+  .filter((order) => order.status !== "Cancelled")
+  .reverse()
+  .slice(0, 7);
 
   const maxRevenue = Math.max(
     ...revenueOrders.map((order) => Number(order.total || 0)),

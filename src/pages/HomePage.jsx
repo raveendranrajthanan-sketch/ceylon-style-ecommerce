@@ -77,49 +77,92 @@ useEffect(() => {
   return (
     <main className="home-page">
 
-      {/* HERO SECTION */}
+      
+      {/* HERO SECTION - PREMIUM EDITORIAL */}
       <section className="hero-section overflow-hidden">
         <div className="container-fluid px-0">
           <div className="row g-0 align-items-stretch">
 
+            {/* LEFT CONTENT */}
             <div className="col-12 col-lg-6 d-flex align-items-center">
               <div className="hero-content w-100">
+
                 <span className="hero-subtitle">
-                  CEYLON STYLE / COLLECTION 2026
+                  NEW SEASON · COLLECTION 2026
                 </span>
 
                 <h1>
-                  Wear Your Style.
+                  Timeless Style,
                   <br />
-                  Feel The <span>Difference.</span>
+                  Made in <span>Ceylon.</span>
                 </h1>
 
                 <p className="hero-description">
-                  Discover timeless fashion, premium quality
-                  and carefully selected styles designed
-                  to make every moment special.
+                  Discover thoughtfully selected fashion,
+                  premium quality and timeless designs
+                  created to express your individuality.
                 </p>
 
+                {/* HERO BUTTONS */}
                 <div className="hero-actions">
+
                   <Link to="/shop" className="btn hero-btn">
-                    EXPLORE COLLECTION <span>→</span>
+                    SHOP THE COLLECTION
+                    <span>→</span>
                   </Link>
+
+                  <Link
+                    to="/categories"
+                    className="hero-secondary-btn"
+                  >
+                    BROWSE CATEGORIES
+                  </Link>
+
                 </div>
 
+                {/* TRUST LABELS */}
                 <div className="hero-trust d-flex flex-wrap gap-3">
-                  <span>✦ PREMIUM QUALITY</span>
-                  <span>✦ ISLANDWIDE DELIVERY</span>
+                  <span>PREMIUM QUALITY</span>
+                  <span>ISLANDWIDE DELIVERY</span>
                 </div>
+
+                {/* BRAND STATISTICS */}
+                <div className="hero-stats">
+
+                  <div className="hero-stat-item">
+                    <strong>{categories.length.toString().padStart(2, "0")}</strong>
+                    <span>COLLECTIONS</span>
+                  </div>
+
+                  <div className="hero-stat-divider"></div>
+
+                  <div className="hero-stat-item">
+                    <strong>{products.length}+</strong>
+                    <span>STYLES</span>
+                  </div>
+
+                  <div className="hero-stat-divider"></div>
+
+                  <div className="hero-stat-item">
+                    <strong>25</strong>
+                    <span>DISTRICTS</span>
+                  </div>
+
+                </div>
+
               </div>
             </div>
 
+            {/* RIGHT IMAGE */}
             <div className="col-12 col-lg-6">
+
               <div className="hero-image position-relative w-100 h-100 overflow-hidden">
+
                 <div className="hero-image-glow"></div>
 
                 <img
                   src="/images/hero-model.jpg"
-                  alt="Ceylon Style fashion collection"
+                  alt="Ceylon Style 2026 premium fashion collection"
                   className="hero-model w-100 h-100"
                 />
 
@@ -131,12 +174,21 @@ useEffect(() => {
                 <div className="hero-image-number">
                   01 / 26
                 </div>
+
+                {/* FEATURED COLLECTION BADGE */}
+                <div className="hero-featured-badge">
+                  <span>THE NEW EDIT</span>
+                  <strong>2026</strong>
+                </div>
+
               </div>
+
             </div>
 
           </div>
         </div>
       </section>
+
 
       {/* BRAND FEATURES */}
       <section className="home-service-strip">
@@ -451,7 +503,6 @@ useEffect(() => {
           </div>
 
           <div className="home-social-links">
-
             {socialLinks.map((social) => (
               <a
                 key={social.name}
@@ -459,20 +510,14 @@ useEffect(() => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Follow Ceylon Style on ${social.name}`}
+                title={social.name}
                 className={`home-social-card social-${social.name.toLowerCase()}`}
               >
                 <span className="social-card-icon">
                   {social.icon}
                 </span>
-
-                <span className="social-card-name">
-                  {social.name}
-                </span>
-
-                <span className="social-card-arrow">↗</span>
               </a>
             ))}
-
           </div>
 
           <div className="home-social-bottom">

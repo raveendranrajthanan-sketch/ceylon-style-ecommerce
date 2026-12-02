@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 function CustomerSignupPage() {
   const [name, setName] = useState("");
@@ -156,18 +156,19 @@ function CustomerSignupPage() {
           )}
 
           <button type="submit" className="premium-login-button">
-            CREATE ACCOUNT <span>→</span>
+            SIGN UP <span>→</span>
           </button>
 
         </form>
 
         <div className="auth-switch-text">
           Already have an account?{" "}
-          <Link to="/login">Sign In</Link>
-        </div>
-
-        <div className="login-back-link">
-          <Link to="/">← Back to Website</Link>
+          <button 
+            type="button" 
+            onClick={() => navigate("/login")} 
+            className="auth-switch-link">
+            Login
+          </button>
         </div>
 
         <div className="login-security-note">

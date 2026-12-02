@@ -1,5 +1,7 @@
 
-import { Routes, Route, Navigate } from "react-router";
+import { useEffect } from "react";
+
+import {Routes,Route,Navigate, useLocation} from "react-router";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -21,7 +23,26 @@ import MyAccountPage from "./pages/MyAccountpage";
 
 import useCart from "./hooks/useCart";
 
+// =====================================
+// SCROLL TO TOP ON PAGE CHANGE
+// =====================================
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant"
+    });
+  }, [pathname]);
+
+  return null;
+}
+
+// =====================================
 // CUSTOMER AUTHENTICATION
+// =====================================
 const isCustomerLoggedIn = () => {
   try {
     const customer = JSON.parse(
@@ -34,20 +55,27 @@ const isCustomerLoggedIn = () => {
   }
 };
 
+// =====================================
 // CUSTOMER PROTECTED ROUTE
+// =====================================
 function CustomerRoute({ children }) {
   return isCustomerLoggedIn()
     ? children
     : <Navigate to="/login" replace />;
 }
 
+// =====================================
 // ADMIN PROTECTED ROUTE
+// =====================================
 function AdminRoute({ children }) {
   return localStorage.getItem("adminLoggedIn") === "true"
     ? children
     : <Navigate to="/admin/login" replace />;
 }
 
+// =====================================
+// MAIN APP
+// =====================================
 function App() {
   const {
     cartItems,
@@ -62,44 +90,58 @@ function App() {
 
   return (
     <>
+      {/* SCROLL TO TOP */}
+      <ScrollToTop />
 
       {/* TOP CONTACT INFORMATION BAR */}
       <div className="top-contact-bar">
-        <div className="container-fluid top-contact-container">
+        <div className="top-contact-container">
 
-          <div className="top-contact-item">
-            <span>☎</span>
-            <a href="tel:0771234567">0771234567</a>
+          {/* LEFT SIDE */}
+          <div className="top-contact-group top-contact-left">
+
+            <div className="top-contact-item">
+              <span aria-hidden="true">☎</span>
+              <a href="tel:0771234567">0771234567</a>
+            </div>
+
+            <div className="top-contact-item">
+              <span aria-hidden="true">◷</span>
+              <span>10+ Hours Daily</span>
+            </div>
+
           </div>
 
-          <div className="top-contact-item">
-            <span>✉</span>
-            <a href="mailto:CeylonStyle@gmail.com">
-              CeylonStyle@gmail.com
-            </a>
-          </div>
+          {/* RIGHT SIDE */}
+          <div className="top-contact-group top-contact-right">
 
-          <div className="top-contact-item">
-            <span>◉</span>
-            <a
-              href="https://wa.me/94771234567"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              WhatsApp: +94771234567
-            </a>
-          </div>
+            <div className="top-contact-item">
+              <span aria-hidden="true">✉</span>
+              <a href="mailto:CeylonStyle@gmail.com">
+                CeylonStyle@gmail.com
+              </a>
+            </div>
 
-          <div className="top-contact-item">
-            <span>◷</span>
-            <span>10+ Hours Daily</span>
+            <div className="top-contact-item">
+              <span aria-hidden="true">◉</span>
+              <a
+                href="https://wa.me/94771234567"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp: +94771234567
+              </a>
+            </div>
+
           </div>
 
         </div>
       </div>
 
+      {/* NAVBAR */}
       <Navbar cartCount={cartCount} />
 
+      {/* MAIN CONTENT */}
       <main>
         <Routes>
 
@@ -119,14 +161,10 @@ function App() {
             path="/login"
             element={<CustomerLoginPage />}
           />
-          
+
           <Route
             path="/signup"
-            element={
-              customerLoggedIn
-                ? <Navigate to="/home" replace />
-                : <CustomerSignupPage />
-            }
+            element={<CustomerSignupPage />}
           />
 
           {/* CUSTOMER HOME */}
@@ -267,6 +305,7 @@ function App() {
         </Routes>
       </main>
 
+      {/* FOOTER */}
       <Footer />
 
     </>
